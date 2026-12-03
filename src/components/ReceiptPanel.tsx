@@ -276,7 +276,7 @@ function LineItem({ item, currency, onRemove }: { item: any; currency: "PHP" | "
         <span className="font-mono text-[12px] font-bold" style={{ color: "#4d7a99" }}>{displayPrice}</span>
         <button
           onClick={onRemove}
-          className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 px-1.5 h-5 rounded flex items-center justify-center text-[10px] font-bold"
+          className="[@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 px-3 h-8 [@media(hover:hover)]:px-1.5 [@media(hover:hover)]:h-5 rounded flex items-center justify-center text-[10px] font-bold"
           style={{ color: "#627789" }}
         >
           Remove
