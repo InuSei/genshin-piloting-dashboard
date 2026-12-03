@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useCallback, type Dispatch, type SetStateAction } from "react";
 import {
   EXPLORATION_REGIONS,
   regionTotal,
@@ -18,6 +18,8 @@ interface ExplorationPanelProps {
   onToggleBundle: (regionId: string) => void;
   noCompassRegions: Record<string, boolean>;
   onToggleCompass: (regionId: string) => void;
+  openRegions: Set<string>;
+  onOpenRegionsChange: Dispatch<SetStateAction<Set<string>>>;
 }
 
 export function ExplorationPanel({
@@ -27,17 +29,17 @@ export function ExplorationPanel({
   onToggleBundle,
   noCompassRegions,
   onToggleCompass,
+  openRegions,
+  onOpenRegionsChange,
 }: ExplorationPanelProps) {
-  const [openRegions, setOpenRegions] = useState<Set<string>>(() => new Set());
-
   const toggleRegion = useCallback((id: string) => {
-    setOpenRegions((prev) => {
+    onOpenRegionsChange((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [onOpenRegionsChange]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,7 +63,7 @@ export function ExplorationPanel({
             World Exploration
           </h2>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", fontWeight: 500, color: "#a9bccb", marginTop: "4px" }}>
-            Enter exact completion percentages per sub-area — price scales proportionally
+            Enter how much of each area the client has already explored (0 = not started). The price covers the rest.
           </p>
         </div>
       </div>
@@ -179,7 +181,7 @@ export function ExplorationPanel({
                       Sub-Area
                     </span>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "10px", fontWeight: 700, color: "#56697a", textTransform: "uppercase", letterSpacing: "0.1em", width: "60px", textAlign: "center" }}>
-                      %
+                      Done %
                     </span>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "10px", fontWeight: 700, color: "#56697a", textTransform: "uppercase", letterSpacing: "0.1em", width: "72px", textAlign: "right" }}>
                       Price
@@ -204,13 +206,13 @@ export function ExplorationPanel({
                           >
                             <input
                               type="number"
-                              aria-label={`${region.name}, ${sa.name} completion percent`}
+                              aria-label={`${region.name}, ${sa.name} percent already explored`}
                               min={0}
                               max={100}
                               step={1}
                               disabled={isBundleSelected}
                               value={pct === UNSELECTED ? "" : pct}
-                              placeholder="0"
+                              placeholder="–"
                               onChange={(e) => {
                                 const raw = e.target.value;
                                 if (raw === "") {

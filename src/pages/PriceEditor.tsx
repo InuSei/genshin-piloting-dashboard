@@ -498,6 +498,7 @@ function PriceEditorForGame({
                     key={tab.id}
                     onClick={(e) => {
                       setActiveTab(tab.id);
+                      window.scrollTo(0, 0);
                       e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
                     }}
                     className="flex items-center justify-center px-3 py-2 rounded-lg transition-all whitespace-nowrap shrink-0 text-[13px]"

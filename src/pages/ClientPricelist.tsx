@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { CATEGORIES, type PriceValue, type Category } from "../data/services";
@@ -98,6 +98,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
   useSyncExternalStore(subscribeToPriceOverrides, getPriceRevision, getPriceRevision);
   const explorationRates = buildExplorationRates();
   const [activeCategory, setActiveCategory] = useState(game.categories[0].id);
+  const sectionRef = useRef<HTMLElement>(null);
   const category = game.categories.find((c) => c.id === activeCategory)!;
 
   return (
@@ -149,7 +150,12 @@ function PricelistPage({ game }: { game: PricelistGame }) {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveCategory(tab.id)}
+                  onClick={() => {
+                    setActiveCategory(tab.id);
+                    // 112px matches scroll-mt-28: only move when the heading is hidden behind the pinned tabs
+                    const section = sectionRef.current;
+                    if (section && section.getBoundingClientRect().top < 112) section.scrollIntoView();
+                  }}
                   className="flex items-center justify-center px-3 sm:px-5 py-2 rounded-full transition-all duration-200 whitespace-nowrap shrink-0 text-[13px] sm:text-[14px]"
                   style={
                     isActive
@@ -171,7 +177,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
           <img src={`/${game.banner}`} width={game.bannerWidth} height={game.bannerHeight} alt={`Zapolyarny Bureau ${game.gameName} Piloting Services Banner`} className="w-full h-auto block" />
         </div>
 
-        <section key={`${game.key}-${category.id}`} className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+        <section ref={sectionRef} key={`${game.key}-${category.id}`} className="scroll-mt-28 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
 
           <div className="flex items-center gap-3 mb-6">
             <div className="w-1 h-12 rounded-full shrink-0" style={{ background: "linear-gradient(180deg, #4d7a99, #8fb8d1)" }} />

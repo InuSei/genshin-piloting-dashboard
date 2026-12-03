@@ -88,6 +88,13 @@ function TabCount({ count, isActive }: { count?: number; isActive: boolean }) {
 export function Header({ tabs = GENSHIN_TABS, activeCategory, onCategoryChange, cartCount, tabCounts, game }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const selectCategory = (id: string) => {
+    onCategoryChange(id);
+    // desktop scrolls inside <main>, phones scroll the page
+    document.querySelector("main")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <header
       style={{
@@ -142,7 +149,7 @@ export function Header({ tabs = GENSHIN_TABS, activeCategory, onCategoryChange, 
             return (
               <button
                 key={tab.id}
-                onClick={() => onCategoryChange(tab.id)}
+                onClick={() => selectCategory(tab.id)}
                 className="flex items-center gap-1.5 px-4 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap"
                 style={
                   isActive
@@ -231,7 +238,7 @@ export function Header({ tabs = GENSHIN_TABS, activeCategory, onCategoryChange, 
               <button
                 key={tab.id}
                 onClick={() => {
-                  onCategoryChange(tab.id);
+                  selectCategory(tab.id);
                   setIsMobileMenuOpen(false);
                 }}
                 className="flex items-center justify-between text-left px-4 py-3 rounded-xl transition-all duration-200"

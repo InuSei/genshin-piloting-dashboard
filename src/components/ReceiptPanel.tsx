@@ -161,7 +161,7 @@ export function ReceiptPanel({
             {items.length > 0 && (
               <button
                 onClick={() => {
-                  if (confirm("Clear the whole receipt? This can't be undone.")) onClearAll();
+                  if (confirm("Clear the whole receipt and client name? This can't be undone.")) onClearAll();
                 }}
                 className="flex items-center justify-center px-2.5 h-7 rounded-lg transition-all duration-150 text-[11px] font-bold"
                 style={{ color: "#56697a" }}

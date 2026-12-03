@@ -31,6 +31,7 @@ export default function HsrApp() {
   const handleClearAll = useCallback(() => {
     setSelections({});
     setIsFirstTimeClient(false);
+    setClientName("");
   }, []);
 
   const handleRemoveItem = useCallback((id: string) => {
