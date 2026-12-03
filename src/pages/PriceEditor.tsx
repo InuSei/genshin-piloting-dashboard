@@ -8,7 +8,7 @@
 // Supports both games: Genshin Impact (per-1% exploration) and Honkai: Star
 // Rail (flat bundles). Top-level tabs are fixed in code.
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -65,6 +65,8 @@ import {
   ServiceCardEditor,
   type CatalogEditContext,
 } from "../components/admin/CatalogEditor";
+import { PromoPostEditor } from "../components/admin/PromoPostEditor";
+import { buildPromoOptions } from "../data/promoPost";
 
 type GameKey = "genshin" | "hsr";
 
@@ -278,6 +280,9 @@ function PriceEditorForGame({
     if (savedSnapshot === null) setSavedSnapshot(currentSnapshot);
   }, [savedSnapshot, currentSnapshot]);
 
+  // Promo posts quote saved prices only; savedSnapshot changes on every save, reset or undo.
+  const promoOptions = useMemo(() => buildPromoOptions(game.liveCatalog()), [game, savedSnapshot]);
+
   useEffect(() => {
     if (!isDirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -389,6 +394,7 @@ function PriceEditorForGame({
     ...categories.map((c) => ({ id: c.id, label: c.label })),
     ...(game.hasExplorationRates ? [{ id: "exploration-rates", label: "Exploration Rates" }] : []),
     ...(game.hasPrimoRates ? [{ id: "primo-resource-rates", label: "Primo Resource Rates" }] : []),
+    { id: "promo-post", label: "Promo Post" },
   ];
 
   const totalServiceCount = categories.reduce((sum, c) => sum + c.services.length, 0);
@@ -485,11 +491,11 @@ function PriceEditorForGame({
         className="sticky top-0 z-50"
         style={{ background: "rgba(13, 20, 32, 0.94)", backdropFilter: "blur(24px)", borderBottom: "1px solid rgba(77, 122, 153, 0.25)" }}
       >
-        <div className="max-w-5xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
+        <div className="max-w-7xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <nav
               className="flex items-center p-1 rounded-xl overflow-x-auto flex-1 min-w-0"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(77,122,153,0.22)", scrollbarWidth: "none" }}
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(77,122,153,0.22)", scrollbarWidth: "thin" }}
             >
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -558,7 +564,9 @@ function PriceEditorForGame({
           <StatCard icon={<Coins size={16} />} label="Items" value={totalItemCount} />
         </div>
 
-        {game.hasPrimoRates && activeTab === "primo-resource-rates" ? (
+        {activeTab === "promo-post" ? (
+          <PromoPostEditor game={game.key} options={promoOptions} />
+        ) : game.hasPrimoRates && activeTab === "primo-resource-rates" ? (
           <section key="primo-resource-rates" className="animate-fade-up bg-white rounded-2xl overflow-hidden" style={{ border: "1px solid #e2eaef", boxShadow: "0 4px 24px rgba(23,34,44,0.06)" }}>
             <div className="flex items-center gap-3 px-5 py-4" style={{ background: "linear-gradient(180deg, #f7fafc, #f0f5f9)", borderBottom: "1px solid #e2eaef" }}>
               <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(77,122,153,0.1)" }}>

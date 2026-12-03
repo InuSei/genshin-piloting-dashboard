@@ -8,7 +8,7 @@ import type { CatalogItem, CatalogRegion, CatalogService } from "../../data/cata
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
-function move<T>(list: T[], index: number, dir: -1 | 1): void {
+export function move<T>(list: T[], index: number, dir: -1 | 1): void {
   const target = index + dir;
   if (target < 0 || target >= list.length) return;
   [list[index], list[target]] = [list[target], list[index]];
@@ -136,7 +136,7 @@ function TextInput({
   );
 }
 
-function IconButton({
+export function IconButton({
   label,
   onClick,
   disabled,
@@ -164,7 +164,7 @@ function IconButton({
   );
 }
 
-function MoveButtons({ index, count, onMove, what }: { index: number; count: number; onMove: (dir: -1 | 1) => void; what: string }) {
+export function MoveButtons({ index, count, onMove, what }: { index: number; count: number; onMove: (dir: -1 | 1) => void; what: string }) {
   return (
     <>
       <IconButton label={`Move ${what} up`} onClick={() => onMove(-1)} disabled={index === 0}>
@@ -177,7 +177,7 @@ function MoveButtons({ index, count, onMove, what }: { index: number; count: num
   );
 }
 
-function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
