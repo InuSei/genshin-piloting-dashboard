@@ -404,7 +404,7 @@ function PriceEditorForGame({
     >
       <title>Price Editor — ZBPS</title>
       <header style={{ background: "rgba(13, 20, 32, 0.94)" }}>
-        <div className="max-w-5xl mx-auto w-full px-4 md:px-6 pt-4 pb-3">
+        <div className="max-w-6xl mx-auto w-full px-4 md:px-6 pt-4 pb-3">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3 min-w-0 flex-wrap">
               <Link
@@ -485,10 +485,10 @@ function PriceEditorForGame({
         className="sticky top-0 z-50"
         style={{ background: "rgba(13, 20, 32, 0.94)", backdropFilter: "blur(24px)", borderBottom: "1px solid rgba(77, 122, 153, 0.25)" }}
       >
-        <div className="max-w-5xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
+        <div className="max-w-6xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <nav
-              className="flex items-center p-1 rounded-xl overflow-x-auto flex-1 min-w-0"
+              className="flex items-center p-1 pr-8 rounded-xl overflow-x-auto flex-1 min-w-0 [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] xl:pr-1 xl:[mask-image:none]"
               style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(77,122,153,0.22)", scrollbarWidth: "none" }}
             >
               {tabs.map((tab) => {
@@ -496,7 +496,10 @@ function PriceEditorForGame({
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={(e) => {
+                      setActiveTab(tab.id);
+                      e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                    }}
                     className="flex items-center justify-center px-3 py-2 rounded-lg transition-all whitespace-nowrap shrink-0 text-[13px]"
                     style={
                       isActive
@@ -533,7 +536,7 @@ function PriceEditorForGame({
       </div>
 
       {savedMessage && (
-        <div key={savedMessage} className="relative z-10 max-w-5xl mx-auto w-full px-4 md:px-6 pt-4 animate-fade-up">
+        <div key={savedMessage} className="relative z-10 max-w-6xl mx-auto w-full px-4 md:px-6 pt-4 animate-fade-up">
           <div
             className="flex items-center gap-2.5 text-[13px] font-semibold rounded-xl px-4 py-3 bg-white"
             style={savedMessageIsWarning
@@ -546,7 +549,7 @@ function PriceEditorForGame({
         </div>
       )}
 
-      <main className="max-w-5xl mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6 flex-1">
+      <main className="max-w-6xl mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6 flex-1">
         <div className={`grid grid-cols-2 gap-3 ${game.hasExplorationRates ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           <StatCard icon={<Layers size={16} />} label="Categories" value={categories.length} />
           <StatCard icon={<Package size={16} />} label="Services" value={totalServiceCount} />

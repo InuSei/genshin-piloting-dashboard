@@ -415,7 +415,9 @@ export function ServiceCardEditor({
                   isProtected={isItemProtected(item)}
                   onChange={(fn) => edit((d) => fn(d.groups[gi].items[ii]))}
                   onMove={(dir) => edit((d) => move(d.groups[gi].items, ii, dir))}
-                  onDelete={() => edit((d) => { d.groups[gi].items.splice(ii, 1); })}
+                  onDelete={() => {
+                    if (confirm(`Delete the item “${item.name}”?`)) edit((d) => { d.groups[gi].items.splice(ii, 1); });
+                  }}
                 />
               ))}
               <div className="pl-2 pt-1">
@@ -485,7 +487,13 @@ export function RegionListEditor({
                 </div>
                 <div className="flex items-center">
                   <MoveButtons index={ai} count={region.subAreas.length} onMove={(dir) => edit((d) => move(d[ri].subAreas, ai, dir))} what={`sub-area ${sa.name}`} />
-                  <IconButton label={`Delete sub-area ${sa.name}`} danger onClick={() => edit((d) => { d[ri].subAreas.splice(ai, 1); })}>
+                  <IconButton
+                    label={`Delete sub-area ${sa.name}`}
+                    danger
+                    onClick={() => {
+                      if (confirm(`Delete the sub-area “${sa.name}”?`)) edit((d) => { d[ri].subAreas.splice(ai, 1); });
+                    }}
+                  >
                     <Trash2 size={14} />
                   </IconButton>
                 </div>

@@ -199,11 +199,12 @@ export function ExplorationPanel({
                             {sa.name}
                           </span>
                           <div
-                            className="flex items-center rounded-lg overflow-hidden bg-white shrink-0"
+                            className="flex items-center rounded-lg overflow-hidden bg-white shrink-0 focus-within:outline focus-within:outline-2 focus-within:outline-[#4d7a99]"
                             style={{ width: "64px", border: isActive ? "1px solid #4d7a99" : "1px solid #cfdce4", transition: "all 0.2s ease" }}
                           >
                             <input
                               type="number"
+                              aria-label={`${region.name}, ${sa.name} completion percent`}
                               min={0}
                               max={100}
                               step={1}

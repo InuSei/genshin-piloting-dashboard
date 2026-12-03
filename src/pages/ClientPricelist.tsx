@@ -38,6 +38,8 @@ interface PricelistGame {
   gameName: string;
   shortName: string;
   banner: string;
+  bannerWidth: number;
+  bannerHeight: number;
   categories: Category[];
   showPctRates: boolean;
 }
@@ -47,7 +49,9 @@ const GAMES: Record<"genshin" | "hsr", PricelistGame> = {
     key: "genshin",
     gameName: "Genshin Impact",
     shortName: "Genshin",
-    banner: "hero-banner.png",
+    banner: "hero-banner.webp",
+    bannerWidth: 1772,
+    bannerHeight: 657,
     categories: CATEGORIES,
     showPctRates: true,
   },
@@ -55,7 +59,9 @@ const GAMES: Record<"genshin" | "hsr", PricelistGame> = {
     key: "hsr",
     gameName: "Honkai: Star Rail",
     shortName: "Star Rail",
-    banner: "hero-banner2.png",
+    banner: "hero-banner2.webp",
+    bannerWidth: 851,
+    bannerHeight: 315,
     categories: HSR_CATEGORIES,
     showPctRates: false,
   },
@@ -112,39 +118,43 @@ function PricelistPage({ game }: { game: PricelistGame }) {
         Order on Discord
       </a>
 
-      <header
-        className="sticky top-0 z-50 flex flex-col"
-        style={{ background: "rgba(13, 20, 32, 0.92)", backdropFilter: "blur(24px)", borderBottom: "1px solid rgba(77, 122, 153, 0.25)" }}
-      >
-        <div className="max-w-4xl mx-auto w-full px-6 pt-5 pb-4 flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-4">
+      <header style={{ background: "rgba(13, 20, 32, 0.92)" }}>
+        <div className="max-w-4xl mx-auto w-full px-4 md:px-6 pt-4 sm:pt-5 pb-2 sm:pb-3">
+          <div className="flex items-center justify-between gap-4">
             <div className="leading-tight min-w-0">
-              <h1 className="font-mono text-[18px] font-bold tracking-[0.15em] uppercase" style={{ color: "#eef3f6" }}>
+              <h1 className="font-mono text-[14px] tracking-[0.05em] sm:text-[18px] sm:tracking-[0.15em] font-bold uppercase" style={{ color: "#eef3f6" }}>
                 Zapolyarny Bureau
               </h1>
               <p className="font-sans text-[11px] font-bold tracking-widest uppercase" style={{ color: "#8fb8d1" }}>
-                {game.gameName} — Piloting Services · Official Pricelist
+                <span className="hidden sm:inline">{game.gameName} — Piloting Services · </span>Official Pricelist
               </p>
             </div>
             <GameSwitch game={game} />
           </div>
+        </div>
+      </header>
 
+      {/* only the tabs stay pinned so phones keep most of the screen for prices */}
+      <div
+        className="sticky top-0 z-50"
+        style={{ background: "rgba(13, 20, 32, 0.92)", backdropFilter: "blur(24px)", borderBottom: "1px solid rgba(77, 122, 153, 0.25)" }}
+      >
+        <div className="max-w-4xl mx-auto w-full px-4 md:px-6 pt-1 pb-2 sm:pb-3">
           <nav
-            className="flex items-center p-1.5 rounded-full overflow-x-auto scrollbar-hide w-full"
-            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(77, 122, 153, 0.25)", scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="flex flex-wrap items-center p-1 sm:p-1.5 rounded-2xl w-full"
+            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(77, 122, 153, 0.25)" }}
           >
-            <style>{`nav::-webkit-scrollbar { display: none; }`}</style>
             {game.categories.map((tab) => {
               const isActive = activeCategory === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveCategory(tab.id)}
-                  className="flex items-center justify-center px-5 py-2 rounded-full transition-all duration-200 whitespace-nowrap shrink-0"
+                  className="flex items-center justify-center px-3 sm:px-5 py-2 rounded-full transition-all duration-200 whitespace-nowrap shrink-0 text-[13px] sm:text-[14px]"
                   style={
                     isActive
-                      ? { background: "linear-gradient(135deg, #4d7a99, #8fb8d1)", color: "#0d1420", fontFamily: "'Inter', sans-serif", fontSize: "14px", fontWeight: 700 }
-                      : { background: "transparent", color: "#a9bccb", fontFamily: "'Inter', sans-serif", fontSize: "14px", fontWeight: 500 }
+                      ? { background: "linear-gradient(135deg, #4d7a99, #8fb8d1)", color: "#0d1420", fontFamily: "'Inter', sans-serif", fontWeight: 700 }
+                      : { background: "transparent", color: "#a9bccb", fontFamily: "'Inter', sans-serif", fontWeight: 500 }
                   }
                 >
                   {tab.label}
@@ -153,12 +163,12 @@ function PricelistPage({ game }: { game: PricelistGame }) {
             })}
           </nav>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-4xl mx-auto w-full px-4 py-8 md:px-6 flex flex-col gap-8 flex-1">
+      <main className="max-w-4xl mx-auto w-full px-4 py-5 sm:py-8 md:px-6 flex flex-col gap-5 sm:gap-8 flex-1">
 
         <div className="w-full rounded-2xl overflow-hidden shadow-sm flex shrink-0" style={{ border: "1px solid rgba(77,122,153,0.2)", boxShadow: "0 12px 40px rgba(23,34,44,0.12)" }}>
-          <img src={`/${game.banner}`} alt={`Zapolyarny Bureau ${game.gameName} Piloting Services Banner`} className="w-full h-auto block" />
+          <img src={`/${game.banner}`} width={game.bannerWidth} height={game.bannerHeight} alt={`Zapolyarny Bureau ${game.gameName} Piloting Services Banner`} className="w-full h-auto block" />
         </div>
 
         <section key={`${game.key}-${category.id}`} className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">

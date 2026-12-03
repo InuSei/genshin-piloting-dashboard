@@ -504,7 +504,7 @@ function NestedListService({
                     >
                       {item.isQuantity ? (
                         <div
-                          className="flex items-center rounded-lg overflow-hidden bg-white shrink-0"
+                          className="flex items-center rounded-lg overflow-hidden bg-white shrink-0 focus-within:outline focus-within:outline-2 focus-within:outline-[#4d7a99]"
                           style={{
                             width: "64px",
                             border: isChecked ? "1px solid #4d7a99" : "1px solid #cfdce4",
@@ -514,6 +514,7 @@ function NestedListService({
                         >
                           <input
                             type="number"
+                            aria-label={`${item.name} quantity`}
                             min={0}
                             max={itemMax}
                             step={1}

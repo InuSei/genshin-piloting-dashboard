@@ -71,7 +71,9 @@ export default function HsrApp() {
             }}
           >
             <img
-              src="/hero-banner2.png"
+              src="/hero-banner2.webp"
+              width={851}
+              height={315}
               alt="Zapolyarny Bureau Honkai Star Rail Piloting Services Banner"
               className="w-full h-auto block"
             />
@@ -95,7 +97,7 @@ export default function HsrApp() {
             isFirstTimeClient={isFirstTimeClient}
             onToggleFirstTimeClient={setIsFirstTimeClient}
             explorationSelections={{}}
-            banner="/hero-banner2.png"
+            banner="/hero-banner2.webp"
           />
         </div>
       </div>

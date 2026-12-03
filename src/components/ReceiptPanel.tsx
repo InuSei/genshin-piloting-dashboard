@@ -74,7 +74,7 @@ export function ReceiptPanel({
   isFirstTimeClient,
   onToggleFirstTimeClient,
   explorationSelections,
-  banner = "/hero-banner.png",
+  banner = "/hero-banner.webp",
 }: {
   clientName: string;
   onClientNameChange: (name: string) => void;
@@ -88,6 +88,7 @@ export function ReceiptPanel({
 }) {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
   const [currency, setCurrency] = useState<"PHP" | "USD">("USD");
 
   const normalizedItems = normalizeReceiptItems(items);
@@ -103,6 +104,7 @@ export function ReceiptPanel({
   const handleExport = async () => {
     if (items.length === 0) return;
     setIsExporting(true);
+    setExportFailed(false);
     try {
       await exportReceiptAsPNG(
         clientName || "Client",
@@ -121,6 +123,7 @@ export function ReceiptPanel({
       );
     } catch (err) {
       console.error("Export failed", err);
+      setExportFailed(true);
     } finally {
       setIsExporting(false);
     }
@@ -157,7 +160,9 @@ export function ReceiptPanel({
             </div>
             {items.length > 0 && (
               <button
-                onClick={onClearAll}
+                onClick={() => {
+                  if (confirm("Clear the whole receipt? This can't be undone.")) onClearAll();
+                }}
                 className="flex items-center justify-center px-2.5 h-7 rounded-lg transition-all duration-150 text-[11px] font-bold"
                 style={{ color: "#56697a" }}
                 title="Clear All"
@@ -174,7 +179,7 @@ export function ReceiptPanel({
           aria-label="Client name"
           value={clientName}
           onChange={(e) => onClientNameChange(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg transition-all duration-200 outline-none text-[13px] font-sans"
+          className="w-full px-4 py-2.5 rounded-lg transition-all duration-200 focus:outline focus:outline-2 focus:outline-[#4d7a99] text-[13px] font-sans"
           style={{ background: "#eef3f6", border: "1px solid #e2eaef", color: "#3c4d59" }}
         />
       </div>
@@ -254,6 +259,11 @@ export function ReceiptPanel({
         >
           {isExporting ? "Generating…" : `Export ${currency} Receipt`}
         </button>
+        {exportFailed && (
+          <p role="alert" className="mt-2 text-center font-sans text-[12px] font-semibold" style={{ color: "#b3303f" }}>
+            Couldn't create the receipt image. Please try again.
+          </p>
+        )}
       </div>
     </aside>
   );

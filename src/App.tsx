@@ -180,7 +180,9 @@ export default function App() {
             }}
           >
             <img
-              src="/hero-banner.png"
+              src="/hero-banner.webp"
+              width={1772}
+              height={657}
               alt="Zapolyarny Bureau Piloting Services Banner"
               className="w-full h-auto block"
             />
