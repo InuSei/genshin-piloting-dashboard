@@ -43,3 +43,12 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* iPhones zoom in (and the page then slides sideways) when a focused field is under 16px */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

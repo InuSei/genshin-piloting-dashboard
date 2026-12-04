@@ -97,7 +97,7 @@ export function ExplorationPanel({
             >
               <button
                 onClick={() => toggleRegion(region.id)}
-                className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-[#f4f8fa]"
+                className="w-full flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-4 transition-colors duration-200 hover:bg-[#f4f8fa]"
               >
                 <div
                   className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"
@@ -107,7 +107,7 @@ export function ExplorationPanel({
                     {isOpen ? "–" : "+"}
                   </span>
                 </div>
-                <span className="flex-1 text-left" style={{ fontFamily: "'Inter', sans-serif", fontSize: "16px", fontWeight: 700, color: hasData ? "#17222c" : "#3c4d59" }}>
+                <span className="flex-1 min-w-24 text-left" style={{ fontFamily: "'Inter', sans-serif", fontSize: "16px", fontWeight: 700, color: hasData ? "#17222c" : "#3c4d59" }}>
                   {region.name}
                 </span>
                 <span
@@ -141,12 +141,12 @@ export function ExplorationPanel({
                   </span>
                 )}
                 <span
+                  className="ml-auto sm:min-w-[72px]"
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: "16px",
                     fontWeight: 800,
                     color: hasData ? "#4d7a99" : "#627789",
-                    minWidth: "72px",
                     textAlign: "right",
                   }}
                 >

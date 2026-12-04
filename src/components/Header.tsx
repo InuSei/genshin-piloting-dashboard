@@ -104,9 +104,9 @@ export function Header({ tabs = GENSHIN_TABS, activeCategory, onCategoryChange, 
       }}
       className="sticky top-0 z-50 flex flex-col w-full"
     >
-      <div className="flex items-center justify-between px-4 lg:px-6 h-16 w-full">
+      <div className="flex items-center justify-between gap-2 px-4 lg:px-6 h-16 w-full">
         {/* Left: Wordmark */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 sm:shrink-0">
           <div className="leading-none">
             <span
               className="tracking-widest uppercase"
