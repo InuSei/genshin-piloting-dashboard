@@ -40,10 +40,17 @@ export function JumpSelect({ groups, className = "" }: { groups: JumpGroup[]; cl
       const scrollTop = main && getComputedStyle(main).overflowY === "auto" ? main.getBoundingClientRect().top : 0;
       let best = "";
       let bestTop = -Infinity;
+      let firstLeft: number | null = null;
       for (const id of idKey.split("|")) {
         const el = document.getElementById(id);
         if (!el) continue;
-        const top = el.getBoundingClientRect().top;
+        const { top, left } = el.getBoundingClientRect();
+        firstLeft ??= left;
+        // side-by-side columns show several sections at once, so no single one is "current"
+        if (Math.abs(left - firstLeft) > 100) {
+          setCurrent("");
+          return;
+        }
         const limit = scrollTop + parseFloat(getComputedStyle(el).scrollMarginTop) + 8;
         if (top <= limit && top > bestTop) {
           best = id;

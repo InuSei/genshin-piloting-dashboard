@@ -33,7 +33,7 @@ export const HSR_CATEGORIES: Category[] = [
         id: "hsr-maintenance-packages",
         type: "nested-list",
         name: "Maintenance Packages",
-        description: "Select your desired maintenance duration and tier",
+        description: "Daily and weekly upkeep, priced per package",
         basePrice: 0,
         groups: [
           {
@@ -109,7 +109,7 @@ export const HSR_CATEGORIES: Category[] = [
       {
         id: "hsr-main-quest",
         name: "Trailblaze Main Quest",
-        description: "Select specific story parts to complete.",
+        description: "Priced per story part.",
         type: "nested-list",
         basePrice: 0,
         tag: "Main Story",
@@ -163,7 +163,7 @@ export const HSR_CATEGORIES: Category[] = [
       {
         id: "hsr-continuance",
         name: "Trailblaze Continuance",
-        description: "Select specific continuance stories to complete.",
+        description: "Priced per continuance story.",
         type: "nested-list",
         basePrice: 0,
         groups: [
@@ -212,7 +212,7 @@ export const HSR_CATEGORIES: Category[] = [
         id: "hsr-endgame-contents",
         type: "nested-list",
         name: "End Game Contents",
-        description: "Select the endgame tasks you need cleared.",
+        description: "Priced per task.",
         basePrice: 0,
         groups: [
           {
@@ -274,7 +274,7 @@ export const HSR_CATEGORIES: Category[] = [
         id: "hsr-memoir-events",
         type: "nested-list",
         name: "Conventional Memoir",
-        description: "Select the event memoirs you want completed.",
+        description: "Priced per event memoir.",
         basePrice: 0,
         groups: [
           {

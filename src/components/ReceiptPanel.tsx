@@ -725,7 +725,7 @@ async function exportReceiptAsPNG(
   ctx.fillText("Thank you for choosing Zapolyarny Bureau Piloting Services", CARD_X + (CARD_W / 2), currentY);
   ctx.fillStyle = "#627789";
   ctx.font = "500 10px sans-serif";
-  ctx.fillText("@ZBPServices · discord.gg/eqwajc5pea", CARD_X + (CARD_W / 2), currentY + 16);
+  ctx.fillText("@ZBPServices · discord.gg/Xmx4HDzDNu", CARD_X + (CARD_W / 2), currentY + 16);
 
   const drawnBottom = currentY + 16 + FOOTER_BOTTOM_PAD;
   if (Math.abs(drawnBottom - (CARD_Y + cardH)) > 0.5) {
