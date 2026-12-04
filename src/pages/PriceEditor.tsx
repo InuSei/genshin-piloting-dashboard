@@ -65,6 +65,7 @@ import {
   ServiceCardEditor,
   type CatalogEditContext,
 } from "../components/admin/CatalogEditor";
+import { JumpSelect, sectionId, serviceJumpGroups } from "../components/JumpSelect";
 
 type GameKey = "genshin" | "hsr";
 
@@ -386,10 +387,15 @@ function PriceEditorForGame({
   const currentCategory = currentCategoryIndex >= 0 ? categories[currentCategoryIndex] : undefined;
   const savedMessageIsWarning = savedMessage.startsWith("Legacy v1");
   const tabs = [
-    ...categories.map((c) => ({ id: c.id, label: c.label })),
-    ...(game.hasExplorationRates ? [{ id: "exploration-rates", label: "Exploration Rates" }] : []),
+    ...categories.map((c) => ({ id: c.id, label: game.hasExplorationRates && c.id === "exploration" ? "Region Bundles" : c.label })),
+    ...(game.hasExplorationRates ? [{ id: "exploration-rates", label: "Per-1% Rates" }] : []),
     ...(game.hasPrimoRates ? [{ id: "primo-resource-rates", label: "Primo Resource Rates" }] : []),
   ];
+
+  const jumpGroups =
+    activeTab === "exploration-rates"
+      ? [{ label: "Regions", sections: regions.map((r) => ({ id: sectionId(r.id), label: r.name })) }]
+      : serviceJumpGroups(currentCategory?.services ?? []);
 
   const totalServiceCount = categories.reduce((sum, c) => sum + c.services.length, 0);
   const totalItemCount = categories.reduce(
@@ -533,6 +539,7 @@ function PriceEditorForGame({
               Save All
             </button>
           </div>
+          <JumpSelect groups={jumpGroups} className="mt-2" />
         </div>
       </div>
 
@@ -620,9 +627,9 @@ function PriceEditorForGame({
                 <Map size={16} style={{ color: "#4d7a99" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Exploration Rates</h2>
+                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Per-1% Rates</h2>
                 <p className="text-[12px] font-medium mt-0.5" style={{ color: "#56697a" }}>
-                  Per-1% price for each sub-area (total = missing % × rate). Add, rename, reorder or remove regions and sub-areas here.
+                  World Exploration price per missing 1% of each sub-area (total = missing % × rate). Add, rename, reorder or remove regions and sub-areas here.
                 </p>
               </div>
             </div>
@@ -640,9 +647,9 @@ function PriceEditorForGame({
                 <Map size={16} style={{ color: "#4d7a99" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>World Exploration — Region Bundles</h2>
+                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Region Bundles</h2>
                 <p className="text-[12px] font-medium mt-0.5" style={{ color: "#56697a" }}>
-                  Edit the full-region bundle independently from the sub-area rates
+                  Price of a full 0–100% region. Sub-area prices are in the Per-1% Rates tab.
                 </p>
               </div>
             </div>

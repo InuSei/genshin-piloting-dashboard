@@ -1,6 +1,7 @@
 // Self-check for the catalog validator. Run: node src/data/catalog.check.ts
 import assert from "node:assert/strict";
 import { CATALOG_TAB_IDS, PRIMO_ITEM_IDS, normalizeCatalog, isValidCatalogId, makeCatalogId, type Catalog } from "./catalog.ts";
+import { selectAllToggles } from "./selectAll.ts";
 
 const item = (id: string, extra = {}) => ({ id, name: id, price: { php: 10, usd: 0.2 }, ...extra });
 
@@ -60,5 +61,11 @@ rejects((c) => misc(c).groups[1].items[1].name = "x".repeat(500_000), /too large
 assert.ok(!isValidCatalogId("__proto__") && !isValidCatalogId("Upper") && isValidCatalogId("aq_sne_5"));
 const taken = new Set<string>();
 assert.ok(isValidCatalogId(makeCatalogId("i", taken)) && taken.size === 1);
+
+// Select all: skips quantities, never charges an either/or pair twice, then clears everything ticked
+const quests = [{ id: "a" }, { id: "wq_sum_1" }, { id: "wq_sum_2" }, { id: "n", isQuantity: true }];
+assert.deepEqual(selectAllToggles(quests, {}), { ids: ["a", "wq_sum_1"], allSelected: false });
+assert.deepEqual(selectAllToggles(quests, { wq_sum_2: 1 }), { ids: ["a"], allSelected: false });
+assert.deepEqual(selectAllToggles(quests, { a: 1, wq_sum_2: 1, n: 3 }), { ids: ["a", "wq_sum_2"], allSelected: true });
 
 console.log("catalog checks passed");

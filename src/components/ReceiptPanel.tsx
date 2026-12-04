@@ -3,6 +3,7 @@ import {
   EXPLORATION_REGIONS,
   isBillableProgress,
 } from "../data/explorationRegions";
+import { useStoredState } from "../useStoredState";
 
 const PAYPAL_USD_TO_PHP = 60.75;
 
@@ -89,7 +90,7 @@ export function ReceiptPanel({
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportFailed, setExportFailed] = useState(false);
-  const [currency, setCurrency] = useState<"PHP" | "USD">("USD");
+  const [currency, setCurrency] = useStoredState<"PHP" | "USD">("zb-currency", "PHP");
 
   const normalizedItems = normalizeReceiptItems(items);
   const {

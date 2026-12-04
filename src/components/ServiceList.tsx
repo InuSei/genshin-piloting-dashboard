@@ -7,6 +7,8 @@ import {
   type Service,
   type ServiceSelection,
 } from "../data/services";
+import { selectAllToggles } from "../data/selectAll";
+import { JumpSelect, sectionId, serviceJumpGroups } from "./JumpSelect";
 
 interface ServiceListProps {
   category: Category;
@@ -145,6 +147,11 @@ export function ServiceList({
         }}
       />
 
+      <JumpSelect
+        groups={serviceJumpGroups(visibleServices)}
+        className="sticky top-16 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 py-2 bg-[#0d1420]"
+      />
+
       <div className="flex flex-col gap-3">
         {visibleServices.length === 0 && (
           <p className="px-2" style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#a9bccb" }}>
@@ -165,7 +172,8 @@ export function ServiceList({
           return (
             <div
               key={service.id}
-              className="group rounded-2xl p-4 transition-all duration-300 bg-white hover:-translate-y-0.5"
+              id={service.groups ? undefined : sectionId(service.id)}
+              className="scroll-mt-32 lg:scroll-mt-16 group rounded-2xl p-4 transition-all duration-300 bg-white hover:-translate-y-0.5"
               style={{
                 border: isActive ? "1px solid rgba(77, 122, 153, 0.5)" : "1px solid rgba(77, 122, 153, 0.15)",
                 boxShadow: isActive ? "0 8px 24px rgba(77, 122, 153, 0.14)" : "0 2px 8px rgba(77, 122, 153, 0.05)",
@@ -191,6 +199,7 @@ export function ServiceList({
                 <NestedListService
                   service={service}
                   selections={selections}
+                  canSelectAll={category.id === "quests" && !trimmedQuery}
                   onToggle={onToggleCheckbox}
                   onQuantityChange={onQuantityChange}
                   primoResourceLevel={primoResourceLevel}
@@ -372,6 +381,7 @@ function QuantityService({
 function NestedListService({
   service,
   selections,
+  canSelectAll,
   onToggle,
   onQuantityChange,
   primoResourceLevel,
@@ -379,6 +389,7 @@ function NestedListService({
 }: {
   service: any;
   selections: Record<string, number>;
+  canSelectAll: boolean;
   onToggle: (id: string) => void;
   onQuantityChange: (id: string, value: number) => void;
   primoResourceLevel?: number;
@@ -401,7 +412,7 @@ function NestedListService({
       </div>
 
       <div className="flex flex-col gap-6 pl-2">
-        {service.groups.map((group: any) => {
+        {service.groups.map((group: any, gi: number) => {
           const bundleItem: any = group.items.find((item: any) => item.isBundle);
           const actItems: any[] = group.items.filter((item: any) => !item.isBundle);
           const isBundleSelected = bundleItem ? (selections[bundleItem.id] ?? 0) > 0 : false;
@@ -410,12 +421,28 @@ function NestedListService({
               ? bundleItem.price.php
               : bundleItem.price
             : 0;
+          const selectAll = selectAllToggles(actItems, selections);
+          // groups with a bundle already have one tick for everything, at the bundle price
+          const showSelectAll = canSelectAll && !bundleItem && actItems.filter((item) => !item.isQuantity).length > 1;
 
           return (
-            <div key={group.name} className="flex flex-col gap-3">
-              <h4 className="text-[12px] font-extrabold tracking-widest uppercase" style={{ color: "#56697a" }}>
-                {group.name}
-              </h4>
+            <div key={group.name} id={sectionId(service.id, gi)} className="scroll-mt-32 lg:scroll-mt-16 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3 min-h-8">
+                <h4 className="text-[12px] font-extrabold tracking-widest uppercase" style={{ color: "#56697a" }}>
+                  {group.name}
+                </h4>
+                {showSelectAll && (
+                  <button
+                    type="button"
+                    onClick={() => selectAll.ids.forEach(onToggle)}
+                    aria-label={`${selectAll.allSelected ? "Clear" : "Select"} all ${group.name} in ${service.name}`}
+                    className={`px-3 h-8 text-[12px] font-bold hover:bg-[#eef3f6] transition-colors ${FOCUS_RING}`}
+                    style={{ color: "#4d7a99" }}
+                  >
+                    {selectAll.allSelected ? "Clear all" : "Select all"}
+                  </button>
+                )}
+              </div>
 
               {bundleItem && (
                 <div

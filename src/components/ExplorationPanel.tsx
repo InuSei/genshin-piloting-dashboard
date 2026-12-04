@@ -10,6 +10,7 @@ import {
   type ExplorationBundles,
   type ExplorationSelections,
 } from "../data/explorationRegions";
+import { JumpSelect, sectionId } from "./JumpSelect";
 
 interface ExplorationPanelProps {
   selections: ExplorationSelections;
@@ -68,6 +69,11 @@ export function ExplorationPanel({
         </div>
       </div>
 
+      <JumpSelect
+        groups={[{ label: "Regions", sections: EXPLORATION_REGIONS.map((r) => ({ id: sectionId(r.id), label: r.name })) }]}
+        className="sticky top-16 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 py-2 bg-[#0d1420]"
+      />
+
       <div className="flex flex-col gap-3">
         {EXPLORATION_REGIONS.map((region) => {
           const isOpen = openRegions.has(region.id);
@@ -82,7 +88,8 @@ export function ExplorationPanel({
           return (
             <div
               key={region.id}
-              className="rounded-2xl overflow-hidden transition-all duration-300 bg-white"
+              id={sectionId(region.id)}
+              className="scroll-mt-32 lg:scroll-mt-16 rounded-2xl overflow-hidden transition-all duration-300 bg-white"
               style={{
                 border: hasData ? "1px solid rgba(77, 122, 153, 0.5)" : "1px solid rgba(77, 122, 153, 0.16)",
                 boxShadow: hasData ? "0 8px 24px rgba(77, 122, 153, 0.14)" : "0 2px 8px rgba(77, 122, 153, 0.05)",

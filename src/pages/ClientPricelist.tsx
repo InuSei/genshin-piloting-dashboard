@@ -1,7 +1,8 @@
-import { useRef, useState, useSyncExternalStore } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useSyncExternalStore } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 import { CATEGORIES, type PriceValue, type Category } from "../data/services";
+import { JumpSelect, sectionId, serviceJumpGroups } from "../components/JumpSelect";
 import { HSR_CATEGORIES } from "../data/hsrServices";
 import { EXPLORATION_REGIONS, getRegionBundlePrice } from "../data/explorationRegions";
 import {
@@ -97,9 +98,14 @@ function GameSwitch({ game }: { game: PricelistGame }) {
 function PricelistPage({ game }: { game: PricelistGame }) {
   useSyncExternalStore(subscribeToPriceOverrides, getPriceRevision, getPriceRevision);
   const explorationRates = buildExplorationRates();
-  const [activeCategory, setActiveCategory] = useState(game.categories[0].id);
+  const [searchParams, setSearchParams] = useSearchParams();
   const sectionRef = useRef<HTMLElement>(null);
-  const category = game.categories.find((c) => c.id === activeCategory)!;
+  // the tab lives in the link so Back, reload and shared links keep it
+  const category = game.categories.find((c) => c.id === searchParams.get("tab")) ?? game.categories[0];
+  const showsRegionRates = game.showPctRates && category.id === "exploration";
+  const jumpGroups = showsRegionRates
+    ? [{ label: "Regions", sections: explorationRates.map((r) => ({ id: sectionId(r.name), label: r.name })) }]
+    : serviceJumpGroups(category.services);
 
   return (
     <div
@@ -146,15 +152,17 @@ function PricelistPage({ game }: { game: PricelistGame }) {
             style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(77, 122, 153, 0.25)" }}
           >
             {game.categories.map((tab) => {
-              const isActive = activeCategory === tab.id;
+              const isActive = category.id === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => {
-                    setActiveCategory(tab.id);
-                    // 112px matches scroll-mt-28: only move when the heading is hidden behind the pinned tabs
+                    setSearchParams({ tab: tab.id }, { replace: true });
+                    // only move when the heading is hidden behind the pinned tabs
                     const section = sectionRef.current;
-                    if (section && section.getBoundingClientRect().top < 112) section.scrollIntoView();
+                    if (section && section.getBoundingClientRect().top < parseFloat(getComputedStyle(section).scrollMarginTop)) {
+                      section.scrollIntoView();
+                    }
                   }}
                   className="flex items-center justify-center px-3 sm:px-5 py-2 rounded-full transition-all duration-200 whitespace-nowrap shrink-0 text-[13px] sm:text-[14px]"
                   style={
@@ -168,6 +176,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
               );
             })}
           </nav>
+          <JumpSelect groups={jumpGroups} className="mt-2" />
         </div>
       </div>
 
@@ -177,7 +186,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
           <img src={`/${game.banner}`} width={game.bannerWidth} height={game.bannerHeight} alt={`Zapolyarny Bureau ${game.gameName} Piloting Services Banner`} className="w-full h-auto block" />
         </div>
 
-        <section ref={sectionRef} key={`${game.key}-${category.id}`} className="scroll-mt-28 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
+        <section ref={sectionRef} key={`${game.key}-${category.id}`} className="scroll-mt-40 sm:scroll-mt-32 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12">
 
           <div className="flex items-center gap-3 mb-6">
             <div className="w-1 h-12 rounded-full shrink-0" style={{ background: "linear-gradient(180deg, #4d7a99, #8fb8d1)" }} />
@@ -191,7 +200,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
             </div>
           </div>
 
-          {game.showPctRates && category.id === "exploration" ? (
+          {showsRegionRates ? (
             <div className="flex flex-col gap-6">
               <div className="rounded-2xl p-5 flex gap-4 items-start shadow-sm" style={{ background: "#eef3f6", border: "1px solid #cfdce4" }}>
                 <div>
@@ -211,7 +220,7 @@ function PricelistPage({ game }: { game: PricelistGame }) {
                 </div>
                 <div className="flex flex-col">
                   {explorationRates.map((region) => (
-                    <div key={region.name} className="flex flex-col">
+                    <div key={region.name} id={sectionId(region.name)} className="scroll-mt-40 sm:scroll-mt-32 flex flex-col">
                       <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{ background: "#f7fafc", borderBottom: "1px solid #e2eaef" }}>
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="font-extrabold text-[13px] tracking-wide" style={{ color: "#3c4d59" }}>{region.name}</span>
@@ -246,7 +255,8 @@ function PricelistPage({ game }: { game: PricelistGame }) {
               {category.services.map((service) => (
                 <div
                   key={service.id}
-                  className="bg-white rounded-2xl p-6 shadow-sm flex flex-col gap-5 w-full"
+                  id={service.groups ? undefined : sectionId(service.id)}
+                  className="scroll-mt-40 sm:scroll-mt-32 bg-white rounded-2xl p-6 shadow-sm flex flex-col gap-5 w-full"
                   style={{ border: "1px solid #e2eaef" }}
                 >
                   <div className="border-b pb-3" style={{ borderColor: "#e2eaef" }}>
@@ -258,8 +268,8 @@ function PricelistPage({ game }: { game: PricelistGame }) {
 
                   {service.type === "nested-list" && service.groups ? (
                     <div className="columns-1 md:columns-2 gap-x-12">
-                      {service.groups.map(group => (
-                        <div key={group.name} className="flex flex-col gap-2.5 mb-8 break-inside-avoid">
+                      {service.groups.map((group, gi) => (
+                        <div key={group.name} id={sectionId(service.id, gi)} className="scroll-mt-40 sm:scroll-mt-32 flex flex-col gap-2.5 mb-8 break-inside-avoid">
                           <h4 className="text-[11px] font-extrabold uppercase tracking-widest border-b pb-1.5" style={{ color: "#627789", borderColor: "#eef3f6" }}>
                             {group.name}
                           </h4>
