@@ -33,6 +33,7 @@ export default function App() {
   const [bundledRegions, setBundledRegions] = useStoredState<ExplorationBundles>("zb-genshin-bundles", {});
   const [clientName, setClientName] = useStoredState("zb-genshin-client", "");
   const [isFirstTimeClient, setIsFirstTimeClient] = useStoredState<boolean>("zb-genshin-first-time", false);
+  const [openRegions, setOpenRegions] = useState<Set<string>>(() => new Set());
   const [noCompassRegions, setNoCompassRegions] = useStoredState<Record<string, boolean>>("zb-genshin-no-compass", {});
   const [primoResourceLevel, setPrimoResourceLevel] = useStoredState<number>("zb-genshin-primo-level", 0);
   const handleToggleCheckbox = useCallback((serviceId: string) => {
@@ -71,7 +72,9 @@ export default function App() {
     setBundledRegions({});
     setNoCompassRegions({});
     setPrimoResourceLevel(0);
-    setIsFirstTimeClient(false);  }, []);
+    setIsFirstTimeClient(false);
+    setClientName("");
+  }, []);
 
   const handleRemoveItem = useCallback((id: string) => {
     if (id.startsWith("exploration_bundle__")) {
@@ -180,7 +183,9 @@ export default function App() {
             }}
           >
             <img
-              src="/hero-banner.png"
+              src="/hero-banner.webp"
+              width={1772}
+              height={657}
               alt="Zapolyarny Bureau Piloting Services Banner"
               className="w-full h-auto block"
             />
@@ -195,6 +200,8 @@ export default function App() {
               onToggleBundle={handleToggleBundle}
               noCompassRegions={noCompassRegions}
               onToggleCompass={handleToggleCompass}
+              openRegions={openRegions}
+              onOpenRegionsChange={setOpenRegions}
             />
           ) : (
             <ServiceList

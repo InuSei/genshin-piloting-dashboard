@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, Lock, Plus, Tag, Trash2 } from "lucide-react";
 import type { CatalogItem, CatalogRegion, CatalogService } from "../../data/catalog";
+import { sectionId } from "../JumpSelect";
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -377,7 +378,7 @@ export function ServiceCardEditor({
         {service.groups.map((group, gi) => {
           const groupHasProtected = group.items.some(isItemProtected);
           return (
-            <div key={gi} className="flex flex-col gap-1">
+            <div key={gi} id={sectionId(service.id, gi)} className="scroll-mt-32 flex flex-col gap-1">
               <div className="flex items-center gap-2 mb-1 px-1">
                 <span className="font-mono text-[10px] font-bold" style={{ color: "#4d7a99" }}>
                   {String(gi + 1).padStart(2, "0")}
@@ -415,7 +416,9 @@ export function ServiceCardEditor({
                   isProtected={isItemProtected(item)}
                   onChange={(fn) => edit((d) => fn(d.groups[gi].items[ii]))}
                   onMove={(dir) => edit((d) => move(d.groups[gi].items, ii, dir))}
-                  onDelete={() => edit((d) => { d.groups[gi].items.splice(ii, 1); })}
+                  onDelete={() => {
+                    if (confirm(`Delete the item “${item.name}”?`)) edit((d) => { d.groups[gi].items.splice(ii, 1); });
+                  }}
                 />
               ))}
               <div className="pl-2 pt-1">
@@ -450,7 +453,7 @@ export function RegionListEditor({
   return (
     <div className="flex flex-col">
       {regions.map((region, ri) => (
-        <div key={region.id} style={{ borderTop: ri !== 0 ? "1px solid #eef3f6" : "none" }}>
+        <div key={region.id} id={sectionId(region.id)} className="scroll-mt-32" style={{ borderTop: ri !== 0 ? "1px solid #eef3f6" : "none" }}>
           <div className="flex flex-wrap items-center gap-2 px-4 py-2 bg-[#f7fafc]">
             <TextInput value={region.name} onChange={(v) => edit((d) => { d[ri].name = v; })} label="Region name" strong className="flex-1 basis-40 text-[13px]" />
             <TextInput value={region.tag} onChange={(v) => edit((d) => { d[ri].tag = v; })} label="Patch tag" placeholder="Patch tag (optional)" className="w-36 text-[11px] uppercase" />
@@ -485,7 +488,13 @@ export function RegionListEditor({
                 </div>
                 <div className="flex items-center">
                   <MoveButtons index={ai} count={region.subAreas.length} onMove={(dir) => edit((d) => move(d[ri].subAreas, ai, dir))} what={`sub-area ${sa.name}`} />
-                  <IconButton label={`Delete sub-area ${sa.name}`} danger onClick={() => edit((d) => { d[ri].subAreas.splice(ai, 1); })}>
+                  <IconButton
+                    label={`Delete sub-area ${sa.name}`}
+                    danger
+                    onClick={() => {
+                      if (confirm(`Delete the sub-area “${sa.name}”?`)) edit((d) => { d[ri].subAreas.splice(ai, 1); });
+                    }}
+                  >
                     <Trash2 size={14} />
                   </IconButton>
                 </div>

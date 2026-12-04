@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useCallback, type Dispatch, type SetStateAction } from "react";
 import {
   EXPLORATION_REGIONS,
   regionTotal,
@@ -10,6 +10,7 @@ import {
   type ExplorationBundles,
   type ExplorationSelections,
 } from "../data/explorationRegions";
+import { JumpSelect, sectionId } from "./JumpSelect";
 
 interface ExplorationPanelProps {
   selections: ExplorationSelections;
@@ -18,6 +19,8 @@ interface ExplorationPanelProps {
   onToggleBundle: (regionId: string) => void;
   noCompassRegions: Record<string, boolean>;
   onToggleCompass: (regionId: string) => void;
+  openRegions: Set<string>;
+  onOpenRegionsChange: Dispatch<SetStateAction<Set<string>>>;
 }
 
 export function ExplorationPanel({
@@ -27,17 +30,17 @@ export function ExplorationPanel({
   onToggleBundle,
   noCompassRegions,
   onToggleCompass,
+  openRegions,
+  onOpenRegionsChange,
 }: ExplorationPanelProps) {
-  const [openRegions, setOpenRegions] = useState<Set<string>>(() => new Set());
-
   const toggleRegion = useCallback((id: string) => {
-    setOpenRegions((prev) => {
+    onOpenRegionsChange((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [onOpenRegionsChange]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,10 +64,15 @@ export function ExplorationPanel({
             World Exploration
           </h2>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", fontWeight: 500, color: "#a9bccb", marginTop: "4px" }}>
-            Enter exact completion percentages per sub-area — price scales proportionally
+            Enter how much of each area the client has already explored (0 = not started). The price covers the rest.
           </p>
         </div>
       </div>
+
+      <JumpSelect
+        groups={[{ label: "Regions", sections: EXPLORATION_REGIONS.map((r) => ({ id: sectionId(r.id), label: r.name })) }]}
+        className="sticky top-16 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 py-2 bg-[#0d1420]"
+      />
 
       <div className="flex flex-col gap-3">
         {EXPLORATION_REGIONS.map((region) => {
@@ -80,7 +88,8 @@ export function ExplorationPanel({
           return (
             <div
               key={region.id}
-              className="rounded-2xl overflow-hidden transition-all duration-300 bg-white"
+              id={sectionId(region.id)}
+              className="scroll-mt-32 lg:scroll-mt-16 rounded-2xl overflow-hidden transition-all duration-300 bg-white"
               style={{
                 border: hasData ? "1px solid rgba(77, 122, 153, 0.5)" : "1px solid rgba(77, 122, 153, 0.16)",
                 boxShadow: hasData ? "0 8px 24px rgba(77, 122, 153, 0.14)" : "0 2px 8px rgba(77, 122, 153, 0.05)",
@@ -88,7 +97,7 @@ export function ExplorationPanel({
             >
               <button
                 onClick={() => toggleRegion(region.id)}
-                className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-[#f4f8fa]"
+                className="w-full flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-4 transition-colors duration-200 hover:bg-[#f4f8fa]"
               >
                 <div
                   className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"
@@ -98,7 +107,7 @@ export function ExplorationPanel({
                     {isOpen ? "–" : "+"}
                   </span>
                 </div>
-                <span className="flex-1 text-left" style={{ fontFamily: "'Inter', sans-serif", fontSize: "16px", fontWeight: 700, color: hasData ? "#17222c" : "#3c4d59" }}>
+                <span className="flex-1 min-w-24 text-left" style={{ fontFamily: "'Inter', sans-serif", fontSize: "16px", fontWeight: 700, color: hasData ? "#17222c" : "#3c4d59" }}>
                   {region.name}
                 </span>
                 <span
@@ -132,12 +141,12 @@ export function ExplorationPanel({
                   </span>
                 )}
                 <span
+                  className="ml-auto sm:min-w-[72px]"
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     fontSize: "16px",
                     fontWeight: 800,
                     color: hasData ? "#4d7a99" : "#627789",
-                    minWidth: "72px",
                     textAlign: "right",
                   }}
                 >
@@ -179,7 +188,7 @@ export function ExplorationPanel({
                       Sub-Area
                     </span>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "10px", fontWeight: 700, color: "#56697a", textTransform: "uppercase", letterSpacing: "0.1em", width: "60px", textAlign: "center" }}>
-                      %
+                      Done %
                     </span>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "10px", fontWeight: 700, color: "#56697a", textTransform: "uppercase", letterSpacing: "0.1em", width: "72px", textAlign: "right" }}>
                       Price
@@ -199,17 +208,18 @@ export function ExplorationPanel({
                             {sa.name}
                           </span>
                           <div
-                            className="flex items-center rounded-lg overflow-hidden bg-white shrink-0"
+                            className="flex items-center rounded-lg overflow-hidden bg-white shrink-0 focus-within:outline focus-within:outline-2 focus-within:outline-[#4d7a99]"
                             style={{ width: "64px", border: isActive ? "1px solid #4d7a99" : "1px solid #cfdce4", transition: "all 0.2s ease" }}
                           >
                             <input
                               type="number"
+                              aria-label={`${region.name}, ${sa.name} percent already explored`}
                               min={0}
                               max={100}
                               step={1}
                               disabled={isBundleSelected}
                               value={pct === UNSELECTED ? "" : pct}
-                              placeholder="0"
+                              placeholder="–"
                               onChange={(e) => {
                                 const raw = e.target.value;
                                 if (raw === "") {

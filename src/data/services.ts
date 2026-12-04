@@ -108,7 +108,7 @@ export const CATEGORIES: Category[] = [
         id: "maintenance-packages",
         type: "nested-list",
         name: "Maintenance Packages",
-        description: "Select your desired maintenance duration and tier",
+        description: "Daily, monthly, and patch upkeep, priced per package",
         basePrice: 0,
         groups: [
           {
@@ -156,7 +156,7 @@ export const CATEGORIES: Category[] = [
       {
         id: "archon-quest-nested",
         name: "Archon Quests",
-        description: "Select specific acts to complete.",
+        description: "Priced per act.",
         type: "nested-list",
         basePrice: 0, 
         tag: "Main Story",
@@ -482,7 +482,7 @@ export const CATEGORIES: Category[] = [
         id: "character-building-nested",
         type: "nested-list",
         name: "Character Upgrades",
-        description: "Select specific ascension phases, levels, and farming services",
+        description: "Priced per ascension phase, talent level, or material",
         basePrice: 0,
         groups: [
           {
@@ -554,7 +554,7 @@ export const CATEGORIES: Category[] = [
         id: "other-services-nested",
         type: "nested-list",
         name: "Miscellaneous Services",
-        description: "Select specific events, pulls, hunting, or endgame tasks",
+        description: "Events, pulls, hunting, and endgame tasks, priced per task",
         basePrice: 0,
         groups: [
           {

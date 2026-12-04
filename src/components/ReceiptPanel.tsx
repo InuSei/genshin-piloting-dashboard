@@ -3,6 +3,7 @@ import {
   EXPLORATION_REGIONS,
   isBillableProgress,
 } from "../data/explorationRegions";
+import { useStoredState } from "../useStoredState";
 
 const PAYPAL_USD_TO_PHP = 60.75;
 
@@ -74,7 +75,7 @@ export function ReceiptPanel({
   isFirstTimeClient,
   onToggleFirstTimeClient,
   explorationSelections,
-  banner = "/hero-banner.png",
+  banner = "/hero-banner.webp",
 }: {
   clientName: string;
   onClientNameChange: (name: string) => void;
@@ -88,7 +89,8 @@ export function ReceiptPanel({
 }) {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [currency, setCurrency] = useState<"PHP" | "USD">("USD");
+  const [exportFailed, setExportFailed] = useState(false);
+  const [currency, setCurrency] = useStoredState<"PHP" | "USD">("zb-currency", "PHP");
 
   const normalizedItems = normalizeReceiptItems(items);
   const {
@@ -103,6 +105,7 @@ export function ReceiptPanel({
   const handleExport = async () => {
     if (items.length === 0) return;
     setIsExporting(true);
+    setExportFailed(false);
     try {
       await exportReceiptAsPNG(
         clientName || "Client",
@@ -121,6 +124,7 @@ export function ReceiptPanel({
       );
     } catch (err) {
       console.error("Export failed", err);
+      setExportFailed(true);
     } finally {
       setIsExporting(false);
     }
@@ -157,7 +161,9 @@ export function ReceiptPanel({
             </div>
             {items.length > 0 && (
               <button
-                onClick={onClearAll}
+                onClick={() => {
+                  if (confirm("Clear the whole receipt and client name? This can't be undone.")) onClearAll();
+                }}
                 className="flex items-center justify-center px-2.5 h-7 rounded-lg transition-all duration-150 text-[11px] font-bold"
                 style={{ color: "#56697a" }}
                 title="Clear All"
@@ -174,7 +180,7 @@ export function ReceiptPanel({
           aria-label="Client name"
           value={clientName}
           onChange={(e) => onClientNameChange(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg transition-all duration-200 outline-none text-[13px] font-sans"
+          className="w-full px-4 py-2.5 rounded-lg transition-all duration-200 focus:outline focus:outline-2 focus:outline-[#4d7a99] text-[13px] font-sans"
           style={{ background: "#eef3f6", border: "1px solid #e2eaef", color: "#3c4d59" }}
         />
       </div>
@@ -254,6 +260,11 @@ export function ReceiptPanel({
         >
           {isExporting ? "Generating…" : `Export ${currency} Receipt`}
         </button>
+        {exportFailed && (
+          <p role="alert" className="mt-2 text-center font-sans text-[12px] font-semibold" style={{ color: "#b3303f" }}>
+            Couldn't create the receipt image. Please try again.
+          </p>
+        )}
       </div>
     </aside>
   );
@@ -276,7 +287,7 @@ function LineItem({ item, currency, onRemove }: { item: any; currency: "PHP" | "
         <span className="font-mono text-[12px] font-bold" style={{ color: "#4d7a99" }}>{displayPrice}</span>
         <button
           onClick={onRemove}
-          className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 px-1.5 h-5 rounded flex items-center justify-center text-[10px] font-bold"
+          className="[@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 px-3 h-8 [@media(hover:hover)]:px-1.5 [@media(hover:hover)]:h-5 rounded flex items-center justify-center text-[10px] font-bold"
           style={{ color: "#627789" }}
         >
           Remove
@@ -714,7 +725,7 @@ async function exportReceiptAsPNG(
   ctx.fillText("Thank you for choosing Zapolyarny Bureau Piloting Services", CARD_X + (CARD_W / 2), currentY);
   ctx.fillStyle = "#627789";
   ctx.font = "500 10px sans-serif";
-  ctx.fillText("@ZBPServices · discord.gg/eqwajc5pea", CARD_X + (CARD_W / 2), currentY + 16);
+  ctx.fillText("@ZBPServices · discord.gg/Xmx4HDzDNu", CARD_X + (CARD_W / 2), currentY + 16);
 
   const drawnBottom = currentY + 16 + FOOTER_BOTTOM_PAD;
   if (Math.abs(drawnBottom - (CARD_Y + cardH)) > 0.5) {

@@ -65,6 +65,7 @@ import {
   ServiceCardEditor,
   type CatalogEditContext,
 } from "../components/admin/CatalogEditor";
+import { JumpSelect, sectionId, serviceJumpGroups } from "../components/JumpSelect";
 
 type GameKey = "genshin" | "hsr";
 
@@ -386,10 +387,15 @@ function PriceEditorForGame({
   const currentCategory = currentCategoryIndex >= 0 ? categories[currentCategoryIndex] : undefined;
   const savedMessageIsWarning = savedMessage.startsWith("Legacy v1");
   const tabs = [
-    ...categories.map((c) => ({ id: c.id, label: c.label })),
-    ...(game.hasExplorationRates ? [{ id: "exploration-rates", label: "Exploration Rates" }] : []),
+    ...categories.map((c) => ({ id: c.id, label: game.hasExplorationRates && c.id === "exploration" ? "Region Bundles" : c.label })),
+    ...(game.hasExplorationRates ? [{ id: "exploration-rates", label: "Per-1% Rates" }] : []),
     ...(game.hasPrimoRates ? [{ id: "primo-resource-rates", label: "Primo Resource Rates" }] : []),
   ];
+
+  const jumpGroups =
+    activeTab === "exploration-rates"
+      ? [{ label: "Regions", sections: regions.map((r) => ({ id: sectionId(r.id), label: r.name })) }]
+      : serviceJumpGroups(currentCategory?.services ?? []);
 
   const totalServiceCount = categories.reduce((sum, c) => sum + c.services.length, 0);
   const totalItemCount = categories.reduce(
@@ -404,7 +410,7 @@ function PriceEditorForGame({
     >
       <title>Price Editor — ZBPS</title>
       <header style={{ background: "rgba(13, 20, 32, 0.94)" }}>
-        <div className="max-w-5xl mx-auto w-full px-4 md:px-6 pt-4 pb-3">
+        <div className="max-w-6xl mx-auto w-full px-4 md:px-6 pt-4 pb-3">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3 min-w-0 flex-wrap">
               <Link
@@ -485,10 +491,10 @@ function PriceEditorForGame({
         className="sticky top-0 z-50"
         style={{ background: "rgba(13, 20, 32, 0.94)", backdropFilter: "blur(24px)", borderBottom: "1px solid rgba(77, 122, 153, 0.25)" }}
       >
-        <div className="max-w-5xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
+        <div className="max-w-6xl mx-auto w-full px-4 md:px-6 pt-1 pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <nav
-              className="flex items-center p-1 rounded-xl overflow-x-auto flex-1 min-w-0"
+              className="flex items-center p-1 pr-8 rounded-xl overflow-x-auto flex-1 min-w-0 [mask-image:linear-gradient(to_right,#000_calc(100%-32px),transparent)] xl:pr-1 xl:[mask-image:none]"
               style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(77,122,153,0.22)", scrollbarWidth: "none" }}
             >
               {tabs.map((tab) => {
@@ -496,7 +502,11 @@ function PriceEditorForGame({
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={(e) => {
+                      setActiveTab(tab.id);
+                      window.scrollTo(0, 0);
+                      e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                    }}
                     className="flex items-center justify-center px-3 py-2 rounded-lg transition-all whitespace-nowrap shrink-0 text-[13px]"
                     style={
                       isActive
@@ -529,11 +539,12 @@ function PriceEditorForGame({
               Save All
             </button>
           </div>
+          <JumpSelect groups={jumpGroups} className="mt-2" />
         </div>
       </div>
 
       {savedMessage && (
-        <div key={savedMessage} className="relative z-10 max-w-5xl mx-auto w-full px-4 md:px-6 pt-4 animate-fade-up">
+        <div key={savedMessage} className="relative z-10 max-w-6xl mx-auto w-full px-4 md:px-6 pt-4 animate-fade-up">
           <div
             className="flex items-center gap-2.5 text-[13px] font-semibold rounded-xl px-4 py-3 bg-white"
             style={savedMessageIsWarning
@@ -546,7 +557,7 @@ function PriceEditorForGame({
         </div>
       )}
 
-      <main className="max-w-5xl mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6 flex-1">
+      <main className="max-w-6xl mx-auto w-full px-4 md:px-6 py-8 flex flex-col gap-6 flex-1">
         <div className={`grid grid-cols-2 gap-3 ${game.hasExplorationRates ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           <StatCard icon={<Layers size={16} />} label="Categories" value={categories.length} />
           <StatCard icon={<Package size={16} />} label="Services" value={totalServiceCount} />
@@ -616,9 +627,9 @@ function PriceEditorForGame({
                 <Map size={16} style={{ color: "#4d7a99" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Exploration Rates</h2>
+                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Per-1% Rates</h2>
                 <p className="text-[12px] font-medium mt-0.5" style={{ color: "#56697a" }}>
-                  Per-1% price for each sub-area (total = missing % × rate). Add, rename, reorder or remove regions and sub-areas here.
+                  World Exploration price per missing 1% of each sub-area (total = missing % × rate). Add, rename, reorder or remove regions and sub-areas here.
                 </p>
               </div>
             </div>
@@ -636,9 +647,9 @@ function PriceEditorForGame({
                 <Map size={16} style={{ color: "#4d7a99" }} />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>World Exploration — Region Bundles</h2>
+                <h2 className="font-bold text-[15px]" style={{ color: "#17222c" }}>Region Bundles</h2>
                 <p className="text-[12px] font-medium mt-0.5" style={{ color: "#56697a" }}>
-                  Edit the full-region bundle independently from the sub-area rates
+                  Price of a full 0–100% region. Sub-area prices are in the Per-1% Rates tab.
                 </p>
               </div>
             </div>
