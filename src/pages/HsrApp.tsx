@@ -16,6 +16,7 @@ export default function HsrApp() {
   const [selections, setSelections] = useStoredState<ServiceSelection>("zb-hsr-selections", {});
   const [clientName, setClientName] = useStoredState("zb-hsr-client", "");
   const [isFirstTimeClient, setIsFirstTimeClient] = useStoredState<boolean>("zb-hsr-first-time", false);
+  const [rushFee, setRushFee] = useStoredState("zb-hsr-rush-fee", "");
 
   const handleToggleCheckbox = useCallback((serviceId: string) => {
     setSelections((prev) => ({
@@ -31,6 +32,7 @@ export default function HsrApp() {
   const handleClearAll = useCallback(() => {
     setSelections({});
     setIsFirstTimeClient(false);
+    setRushFee("");
     setClientName("");
   }, []);
 
@@ -97,12 +99,14 @@ export default function HsrApp() {
             onRemoveItem={handleRemoveItem}
             isFirstTimeClient={isFirstTimeClient}
             onToggleFirstTimeClient={setIsFirstTimeClient}
+            rushFee={rushFee}
+            onRushFeeChange={setRushFee}
             explorationSelections={{}}
             banner="/hero-banner2.webp"
           />
         </div>
       </div>
-      <MobileTotalBar items={receiptItems} isFirstTimeClient={isFirstTimeClient} />
+      <MobileTotalBar items={receiptItems} isFirstTimeClient={isFirstTimeClient} rushFee={rushFee} />
     </div>
   );
 }

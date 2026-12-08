@@ -33,6 +33,7 @@ export default function App() {
   const [bundledRegions, setBundledRegions] = useStoredState<ExplorationBundles>("zb-genshin-bundles", {});
   const [clientName, setClientName] = useStoredState("zb-genshin-client", "");
   const [isFirstTimeClient, setIsFirstTimeClient] = useStoredState<boolean>("zb-genshin-first-time", false);
+  const [rushFee, setRushFee] = useStoredState("zb-genshin-rush-fee", "");
   const [openRegions, setOpenRegions] = useState<Set<string>>(() => new Set());
   const [noCompassRegions, setNoCompassRegions] = useStoredState<Record<string, boolean>>("zb-genshin-no-compass", {});
   const [primoResourceLevel, setPrimoResourceLevel] = useStoredState<number>("zb-genshin-primo-level", 0);
@@ -73,6 +74,7 @@ export default function App() {
     setNoCompassRegions({});
     setPrimoResourceLevel(0);
     setIsFirstTimeClient(false);
+    setRushFee("");
     setClientName("");
   }, []);
 
@@ -224,11 +226,13 @@ export default function App() {
             onRemoveItem={handleRemoveItem}
             isFirstTimeClient={isFirstTimeClient}
             onToggleFirstTimeClient={setIsFirstTimeClient}
+            rushFee={rushFee}
+            onRushFeeChange={setRushFee}
             explorationSelections={explorationSelections}
           />
         </div>
       </div>
-      <MobileTotalBar items={receiptItems} isFirstTimeClient={isFirstTimeClient} />
+      <MobileTotalBar items={receiptItems} isFirstTimeClient={isFirstTimeClient} rushFee={rushFee} />
     </div>
   );
 }
