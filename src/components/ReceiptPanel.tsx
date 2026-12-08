@@ -31,26 +31,40 @@ export function normalizeReceiptItems<T extends { price: any }>(items: T[]): T[]
   }));
 }
 
-export function calculateReceiptTotals(items: any[], isFirstTimeClient: boolean) {
+const RUSH_MIN = 10;
+const RUSH_MAX = 70;
+
+// Empty or out-of-range input means no rush fee.
+export function rushPercent(raw: string): number {
+  const pct = Number(raw);
+  return raw.trim() !== "" && pct >= RUSH_MIN && pct <= RUSH_MAX ? pct : 0;
+}
+
+export function calculateReceiptTotals(items: any[], isFirstTimeClient: boolean, rushPct = 0) {
   const subtotalPhp = roundCurrency(items.reduce((sum, item) => sum + getPhp(item.price), 0));
   const subtotalUsd = roundCurrency(items.reduce((sum, item) => sum + getUsd(item.price), 0));
   const discountPhp = isFirstTimeClient ? roundCurrency(subtotalPhp * 0.10) : 0;
   const discountUsd = isFirstTimeClient ? roundCurrency(subtotalUsd * 0.10) : 0;
+  // Rush fee is a percentage of the order total after any discount.
+  const rushFeePhp = roundCurrency((subtotalPhp - discountPhp) * rushPct / 100);
+  const rushFeeUsd = roundCurrency((subtotalUsd - discountUsd) * rushPct / 100);
 
   return {
     subtotalPhp,
     subtotalUsd,
     discountPhp,
     discountUsd,
-    totalPhp: roundCurrency(subtotalPhp - discountPhp),
-    totalUsd: roundCurrency(subtotalUsd - discountUsd),
+    rushFeePhp,
+    rushFeeUsd,
+    totalPhp: roundCurrency(subtotalPhp - discountPhp + rushFeePhp),
+    totalUsd: roundCurrency(subtotalUsd - discountUsd + rushFeeUsd),
   };
 }
 
 // Phones stack the receipt under a long list; this keeps the running total in view.
-export function MobileTotalBar({ items, isFirstTimeClient }: { items: any[]; isFirstTimeClient: boolean }) {
+export function MobileTotalBar({ items, isFirstTimeClient, rushFee }: { items: any[]; isFirstTimeClient: boolean; rushFee: string }) {
   if (items.length === 0) return null;
-  const { totalPhp, totalUsd } = calculateReceiptTotals(normalizeReceiptItems(items), isFirstTimeClient);
+  const { totalPhp, totalUsd } = calculateReceiptTotals(normalizeReceiptItems(items), isFirstTimeClient, rushPercent(rushFee));
   return (
     <a
       href="#receipt"
@@ -74,6 +88,8 @@ export function ReceiptPanel({
   onRemoveItem,
   isFirstTimeClient,
   onToggleFirstTimeClient,
+  rushFee,
+  onRushFeeChange,
   explorationSelections,
   banner = "/hero-banner.webp",
 }: {
@@ -84,6 +100,8 @@ export function ReceiptPanel({
   onRemoveItem: (id: string) => void;
   isFirstTimeClient: boolean;
   onToggleFirstTimeClient: (val: boolean) => void;
+  rushFee: string;
+  onRushFeeChange: (val: string) => void;
   explorationSelections: Record<string, number>;
   banner?: string;
 }) {
@@ -93,14 +111,18 @@ export function ReceiptPanel({
   const [currency, setCurrency] = useStoredState<"PHP" | "USD">("zb-currency", "PHP");
 
   const normalizedItems = normalizeReceiptItems(items);
+  const rushPct = rushPercent(rushFee);
+  const rushInvalid = rushFee.trim() !== "" && rushPct === 0;
   const {
     subtotalPhp,
     subtotalUsd,
     discountPhp,
     discountUsd,
+    rushFeePhp,
+    rushFeeUsd,
     totalPhp,
     totalUsd,
-  } = calculateReceiptTotals(normalizedItems, isFirstTimeClient);
+  } = calculateReceiptTotals(normalizedItems, isFirstTimeClient, rushPct);
 
   const handleExport = async () => {
     if (items.length === 0) return;
@@ -117,6 +139,9 @@ export function ReceiptPanel({
         totalPhp,
         totalUsd,
         isFirstTimeClient,
+        rushPct,
+        rushFeePhp,
+        rushFeeUsd,
         new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" }),
         currency,
         explorationSelections,
@@ -227,17 +252,59 @@ export function ReceiptPanel({
           </button>
         </div>
 
+        <div className="p-3.5 rounded-xl mb-3" style={{ background: "rgba(77,122,153,0.06)", border: `1px solid ${rushInvalid ? "#b3303f" : "rgba(77,122,153,0.18)"}` }}>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <label htmlFor="rush-fee" className="font-bold text-[13px] tracking-tight" style={{ color: "#17222c" }}>Rush Fee</label>
+              <p className="text-[11px] mt-0.5 font-medium" style={{ color: "#4d7a99" }}>{RUSH_MIN}–{RUSH_MAX}% of the order total</p>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <input
+                id="rush-fee"
+                type="number"
+                inputMode="decimal"
+                min={RUSH_MIN}
+                max={RUSH_MAX}
+                placeholder="0"
+                value={rushFee}
+                onChange={(e) => onRushFeeChange(e.target.value)}
+                onBlur={() => {
+                  if (rushInvalid) onRushFeeChange(String(Math.min(RUSH_MAX, Math.max(RUSH_MIN, Number(rushFee) || RUSH_MIN))));
+                }}
+                aria-invalid={rushInvalid}
+                aria-describedby={rushInvalid ? "rush-fee-error" : undefined}
+                className="w-16 px-2 py-1.5 rounded-lg text-right font-mono text-[13px] focus:outline focus:outline-2 focus:outline-[#4d7a99]"
+                style={{ background: "#fff", border: "1px solid #e2eaef", color: "#3c4d59" }}
+              />
+              <span className="font-mono text-[13px] font-bold" style={{ color: "#56697a" }}>%</span>
+            </div>
+          </div>
+          {rushInvalid && (
+            <p id="rush-fee-error" role="alert" className="mt-1.5 text-[11px] font-semibold" style={{ color: "#b3303f" }}>
+              Must be between {RUSH_MIN}% and {RUSH_MAX}%
+            </p>
+          )}
+        </div>
+
         <div className="rounded-xl p-4 mb-4 bg-white flex flex-col" style={{ border: "1px solid #e2eaef" }}>
-          {isFirstTimeClient && (
+          {(isFirstTimeClient || rushPct > 0) && (
             <div className="flex flex-col gap-1.5 mb-3 pb-3 border-b" style={{ borderColor: "#e2eaef" }}>
               <div className="flex justify-between items-center font-sans text-[12px] font-bold" style={{ color: "#56697a" }}>
                 <span>Subtotal</span>
                 <span className="font-mono">{currency === "PHP" ? formatPHP(subtotalPhp) : formatUSD(subtotalUsd)}</span>
               </div>
-              <div className="flex justify-between items-center font-sans text-[12px] font-bold text-emerald-600">
-                <span>10% Discount</span>
-                <span className="font-mono">-{currency === "PHP" ? formatPHP(discountPhp) : formatUSD(discountUsd)}</span>
-              </div>
+              {isFirstTimeClient && (
+                <div className="flex justify-between items-center font-sans text-[12px] font-bold text-emerald-600">
+                  <span>10% Discount</span>
+                  <span className="font-mono">-{currency === "PHP" ? formatPHP(discountPhp) : formatUSD(discountUsd)}</span>
+                </div>
+              )}
+              {rushPct > 0 && (
+                <div className="flex justify-between items-center font-sans text-[12px] font-bold" style={{ color: "#b3303f" }}>
+                  <span>{rushPct}% Rush Fee</span>
+                  <span className="font-mono">+{currency === "PHP" ? formatPHP(rushFeePhp) : formatUSD(rushFeeUsd)}</span>
+                </div>
+              )}
             </div>
           )}
           <p className="font-sans text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: "#56697a" }}>Grand Total</p>
@@ -359,6 +426,9 @@ async function exportReceiptAsPNG(
   totalPhp: number,
   totalUsd: number,
   isFirstTimeClient: boolean,
+  rushPct: number,
+  rushFeePhp: number,
+  rushFeeUsd: number,
   dateStr: string,
   currency: "PHP" | "USD",
   explorationSelections: Record<string, number>,
@@ -393,7 +463,15 @@ async function exportReceiptAsPNG(
     cardH += 34;
   }
 
-  const boxHeight = isFirstTimeClient ? 104 : 64;
+  const money = (php: number, usd: number) => currency === "PHP"
+    ? `₱${php.toLocaleString("en-PH", { minimumFractionDigits: 2 })}`
+    : `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  const breakdown: { label: string; value: string; color: string }[] = [];
+  if (isFirstTimeClient) breakdown.push({ label: "10% Discount", value: `-${money(discountPhp, discountUsd)}`, color: "#10b981" });
+  if (rushPct > 0) breakdown.push({ label: `${rushPct}% Rush Fee`, value: `+${money(rushFeePhp, rushFeeUsd)}`, color: "#b3303f" });
+  if (breakdown.length > 0) breakdown.unshift({ label: "Subtotal", value: money(subtotalPhp, subtotalUsd), color: "#5c7284" });
+  const breakdownH = breakdown.length * 20;
+  const boxHeight = 64 + breakdownH;
   cardH += SECTION_GAP + boxHeight + SECTION_GAP + 10 + 16 + FOOTER_BOTTOM_PAD;
 
   const CANVAS_H = cardH + (CARD_Y * 2);
@@ -670,30 +748,16 @@ async function exportReceiptAsPNG(
   roundRect(ctx, leftAlign, currentY, CARD_W - (PADDING * 2), boxHeight, 12);
   ctx.stroke();
 
-  if (isFirstTimeClient) {
-    const dSubtotal = currency === "PHP" ? `₱${subtotalPhp.toLocaleString("en-PH", { minimumFractionDigits: 2 })}` : `$${subtotalUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-    const dDiscount = currency === "PHP" ? `-₱${discountPhp.toLocaleString("en-PH", { minimumFractionDigits: 2 })}` : `-$${discountUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-
-    ctx.fillStyle = "#5c7284";
+  breakdown.forEach(({ label, value, color }, i) => {
+    ctx.fillStyle = color;
     ctx.font = "700 11px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("Subtotal", leftAlign + 16, currentY + 24);
-
-    ctx.textAlign = "right";
-    ctx.font = "600 12px 'JetBrains Mono', monospace";
-    ctx.fillText(dSubtotal, rightAlign - 16, currentY + 24);
-
-    ctx.fillStyle = "#10b981";
-    ctx.font = "700 11px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("10% Discount", leftAlign + 16, currentY + 44);
-
+    ctx.fillText(label, leftAlign + 16, currentY + 24 + i * 20);
     ctx.textAlign = "right";
     ctx.font = "700 12px 'JetBrains Mono', monospace";
-    ctx.fillText(dDiscount, rightAlign - 16, currentY + 44);
-
-    currentY += 40;
-  }
+    ctx.fillText(value, rightAlign - 16, currentY + 24 + i * 20);
+  });
+  currentY += breakdownH;
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#5c7284";
@@ -717,7 +781,7 @@ async function exportReceiptAsPNG(
   ctx.font = "800 26px 'JetBrains Mono', monospace";
   ctx.fillText(bigTotal, rightAlign - 16, currentY + 40);
 
-  currentY += (isFirstTimeClient ? 64 : boxHeight) + SECTION_GAP + 10;
+  currentY += 64 + SECTION_GAP + 10;
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#5c7284";
